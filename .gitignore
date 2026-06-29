@@ -1,0 +1,12 @@
+node_modules/
+.env
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+*.bat
+TODO.md
+data/test-products.json
+uploads/products/*
+!uploads/products/.gitkeep

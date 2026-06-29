@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Vexus Modas — Loja de Moda Feminina e Masculina</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --black: #24181d;
+      --charcoal: #fffdfd;
+      --surface: #ffffff;
+      --border: #ecd9e1;
+      --gold: #d98aa6;
+      --gold-light: #f4dfe7;
+      --gold-dim: rgba(217,138,166,0.14);
+      --white: #4c3340;
+      --muted: #79656d;
+      --red: #c95f7f;
+      --radius: 16px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: #fdf7f9;
+      color: var(--white);
+      font-family: 'Outfit', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── CURSOR ── */
+    .cursor {
+      width: 16px; height: 16px;
+      border: 2px solid var(--gold);
+      border-radius: 50%;
+      position: fixed; pointer-events: none;
+      z-index: 9999; transform: translate(-50%,-50%);
+      transition: transform 0.1s ease, width 0.3s, height 0.3s, background 0.3s;
+    }
+    .cursor.big { width: 48px; height: 48px; background: var(--gold-dim); }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 100;
+      display: grid; grid-template-columns: 1fr auto 1fr;
+      align-items: center; padding: 18px 48px;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid transparent;
+      box-shadow: 0 6px 18px rgba(36,24,29,0.06);
+      transition: border-color 0.3s, background 0.3s;
+    }
+    nav.scrolled { border-bottom-color: var(--border); background: rgba(255,255,255,0.98); }
+    .nav-logo {
+      justify-self: center; grid-column: 2;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      text-align: center;
+    }
+    .nav-logo .logo-main {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem; letter-spacing: 4px;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 60%, var(--white) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      line-height: 0.95;
+    }
+    .nav-logo .logo-sub {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.72rem; letter-spacing: 0.35em; text-transform: uppercase;
+      font-weight: 700; color: var(--muted);
+    }
+    .nav-links {
+      display: flex; gap: clamp(16px, 3vw, 32px);
+      list-style: none; justify-self: start; grid-column: 1;
+    }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; font-size: 0.9rem;
+      font-weight: 500; letter-spacing: 1px; text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-actions {
+      display: flex; align-items: center; gap: 20px;
+      justify-self: end; grid-column: 3;
+    }
+    .nav-cart {
+      position: relative; cursor: pointer;
+      background: none; border: 1px solid var(--border);
+      color: var(--white); padding: 10px 20px; border-radius: 100px;
+      font-family: 'Outfit', sans-serif; font-size: 0.85rem; font-weight: 500;
+      letter-spacing: 1px; cursor: pointer; transition: all 0.3s;
+      display: flex; align-items: center; gap: 8px;
+      margin-top: 0;
+    }
+    .nav-cart:hover { border-color: var(--gold); color: var(--gold); }
+    .cart-count {
+      background: var(--gold); color: var(--black);
+      border-radius: 50%; width: 20px; height: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 700;
+    }
+    .cart-float {
+      position: fixed; bottom: 24px; right: 24px; z-index: 300;
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 14px 20px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--black); font-weight: 700; letter-spacing: 1px;
+      box-shadow: 0 18px 40px rgba(36,24,29,0.18);
+      cursor: pointer; transition: all 0.2s ease;
+      min-height: 48px;
+    }
+    .cart-float:hover { border-color: var(--gold); color: var(--gold); }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+    .hamburger span { width: 26px; height: 2px; background: var(--white); transition: all 0.3s; }
+    .mobile-menu {
+      display: none; grid-column: 1 / -1; flex-direction: column;
+      gap: 12px; padding-top: 8px;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      color: var(--muted); text-decoration: none; font-size: 0.95rem;
+      font-weight: 600; text-transform: uppercase; letter-spacing: 1px;
+    }
+    .mobile-menu a:hover { color: var(--gold); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh; display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      align-items: center; justify-items: center; gap: 32px;
+      position: relative; overflow: visible;
+      padding: 150px 48px 90px;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 70% 50%, rgba(217,138,166,0.16) 0%, transparent 70%),
+                  radial-gradient(ellipse 40% 40% at 20% 80%, rgba(217,138,166,0.08) 0%, transparent 60%);
+    }
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(217,138,166,0.05) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(217,138,166,0.05) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 80%);
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      max-width: 620px;
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center;
+      margin-top: 24px;
+      animation: fadeUp 1s ease both;
+    }
+    .hero-eyebrow {
+      font-size: 0.78rem; font-weight: 600; letter-spacing: 4px;
+      text-transform: uppercase; color: var(--gold);
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      margin-bottom: 24px;
+    }
+    .hero-eyebrow::before {
+      content: ''; width: 40px; height: 1px; background: var(--gold);
+    }
+    .hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 9vw, 8rem);
+      line-height: 0.92; letter-spacing: 2px;
+      margin-bottom: 28px;
+    }
+    .hero h1 .outline {
+      -webkit-text-stroke: 1px var(--white);
+      -webkit-text-fill-color: transparent;
+    }
+    .hero h1 .gold {
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-desc {
+      font-size: 1.05rem; color: var(--muted); line-height: 1.7;
+      margin-bottom: 40px; max-width: 480px;
+    }
+    .hero-ctas { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--red), #e67a95);
+      color: white; padding: 16px 36px; border-radius: 999px;
+      font-weight: 700; font-size: 0.9rem; letter-spacing: 1.2px;
+      text-transform: uppercase; text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 10px 24px rgba(201,95,127,0.18);
+      display: inline-block; cursor: pointer; border: none;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(233,93,135,0.30); }
+    .btn-ghost {
+      border: 1px solid var(--border); color: var(--white);
+      padding: 16px 36px; border-radius: 100px;
+      font-weight: 500; font-size: 0.9rem; letter-spacing: 1.5px;
+      text-transform: uppercase; text-decoration: none;
+      transition: all 0.2s; display: inline-flex; align-items: center; gap: 10px;
+      cursor: pointer; background: none;
+    }
+    .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+    .hero-stats {
+      position: static; margin-top: 40px;
+      display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+      animation: fadeUp 1s 0.5s ease both;
+    }
+    .stat-item {
+      text-align: left; background: rgba(255,255,255,0.95);
+      border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 16px; min-width: 140px;
+      box-shadow: 0 8px 22px rgba(36,24,29,0.06);
+    }
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem; letter-spacing: 1px;
+      color: var(--red);
+      margin-bottom: 4px;
+    }
+    .stat-label { font-size: 0.72rem; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; }
+
+    /* ── MARQUEE ── */
+    .marquee-wrapper {
+      overflow: hidden; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      padding: 18px 0; background: var(--surface);
+    }
+    .marquee-track {
+      display: flex; gap: 60px; width: max-content;
+      animation: marquee 20s linear infinite;
+    }
+    .marquee-item {
+      display: flex; align-items: center; gap: 16px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem; letter-spacing: 3px;
+      color: var(--muted); white-space: nowrap;
+    }
+    .marquee-item .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+
+    /* ── SECTIONS ── */
+    section { padding: 96px 48px; }
+    .section-header { margin-bottom: 56px; }
+    .section-eyebrow {
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 4px;
+      text-transform: uppercase; color: var(--gold);
+      display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+    }
+    .section-eyebrow::before { content: ''; width: 32px; height: 1px; background: var(--gold); }
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.4rem, 5vw, 4rem); letter-spacing: 2px;
+      line-height: 1;
+    }
+    .section-sub { color: var(--muted); font-size: 1rem; margin-top: 12px; max-width: 500px; }
+
+    /* ── CATEGORIES ── */
+    .categories-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    }
+    .cat-card {
+      position: relative; border-radius: var(--radius); overflow: hidden;
+      aspect-ratio: 3/4; cursor: pointer;
+      transition: transform 0.4s cubic-bezier(.25,.8,.25,1);
+      background: var(--surface); border: 1px solid var(--border);
+      box-shadow: 0 10px 24px rgba(36,24,29,0.05);
+    }
+    .cat-card:first-child { grid-row: span 2; aspect-ratio: auto; }
+    .cat-card:hover { transform: scale(1.02); }
+    .cat-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(75,46,58,0.85) 0%, rgba(75,46,58,0.12) 55%);
+      z-index: 1;
+    }
+    .cat-visual {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+    .cat-card:hover .cat-visual { transform: scale(1.08); }
+    .cat-info {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 28px 24px; z-index: 2;
+    }
+    .cat-tag {
+      font-size: 0.7rem; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--gold); font-weight: 600; margin-bottom: 6px;
+    }
+    .cat-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem; letter-spacing: 2px;
+    }
+    .cat-count { font-size: 0.82rem; color: rgba(255,255,255,0.5); margin-top: 4px; }
+
+    /* ── FILTER BAR ── */
+    .filter-bar {
+      display: flex; align-items: center; gap: 12px;
+      flex-wrap: wrap; margin-bottom: 48px;
+    }
+    .filter-btn {
+      padding: 10px 22px; border-radius: 100px;
+      border: 1px solid var(--border); background: none;
+      color: var(--muted); font-family: 'Outfit', sans-serif;
+      font-size: 0.85rem; font-weight: 500; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--gold); border-color: var(--gold);
+      color: var(--black); font-weight: 700;
+    }
+    .filter-right { margin-left: auto; display: flex; gap: 10px; }
+    .sort-select {
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--white); padding: 10px 16px; border-radius: 8px;
+      font-family: 'Outfit', sans-serif; font-size: 0.85rem; cursor: pointer;
+    }
+
+    /* ── PRODUCTS GRID ── */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+    }
+    .product-card {
+      background: var(--surface); border-radius: var(--radius);
+      border: 1px solid var(--border); overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      position: relative; cursor: pointer;
+      box-shadow: 0 10px 24px rgba(36,24,29,0.05);
+    }
+    .product-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 32px rgba(36,24,29,0.08);
+    }
+    .product-img-wrap {
+      position: relative; aspect-ratio: 3/4; overflow: hidden;
+      background: #f7e3eb;
+    }
+    .product-img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .product-card:hover .product-img { transform: scale(1.06); }
+    .product-badge {
+      position: absolute; top: 14px; left: 14px;
+      padding: 5px 12px; border-radius: 100px;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    .badge-new { background: var(--gold); color: var(--black); }
+    .badge-sale { background: var(--red); color: white; }
+    .badge-hot { background: #7c3aed; color: white; }
+    .product-actions {
+      position: absolute; top: 14px; right: 14px;
+      display: flex; flex-direction: column; gap: 8px;
+      opacity: 0; transform: translateX(10px);
+      transition: all 0.3s ease;
+    }
+    .product-card:hover .product-actions { opacity: 1; transform: translateX(0); }
+    .action-btn {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: rgba(10,10,10,0.9); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; cursor: pointer; transition: all 0.2s;
+    }
+    .action-btn:hover { background: var(--gold); border-color: var(--gold); }
+    .product-quick-add {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 14px; background: rgba(10,10,10,0.95);
+      transform: translateY(100%); transition: transform 0.3s ease;
+      display: flex; gap: 8px;
+    }
+    .product-card:hover .product-quick-add { transform: translateY(0); }
+    .size-btn {
+      flex: 1; padding: 8px 4px; background: var(--border);
+      border: none; color: var(--white); border-radius: 6px;
+      font-size: 0.75rem; font-weight: 600; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .size-btn:hover { background: var(--gold); color: var(--black); }
+    .product-info { padding: 18px 20px 20px; }
+    .product-category {
+      font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--gold); font-weight: 600; margin-bottom: 6px;
+    }
+    .product-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1rem; font-weight: 700; margin-bottom: 12px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .product-footer { display: flex; align-items: center; justify-content: space-between; }
+    .product-price {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.15rem; font-weight: 700;
+      color: var(--gold);
+    }
+    .product-price-old {
+      font-size: 0.82rem; color: var(--muted);
+      text-decoration: line-through; margin-right: 8px;
+    }
+    .add-cart-btn {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: var(--gold-dim); border: 1px solid rgba(201,168,76,0.3);
+      color: var(--gold); font-size: 1.2rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .add-cart-btn:hover { background: var(--gold); color: var(--black); }
+
+    /* ── PRODUTO DESTAQUE ── */
+    .featured-section {
+      padding: 0 48px 96px;
+    }
+    .featured-inner {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 24px; overflow: hidden;
+      display: grid; grid-template-columns: 1fr 1fr;
+      min-height: 560px;
+      position: relative; box-shadow: 0 18px 40px rgba(36,24,29,0.08);
+    }
+    .featured-visual {
+      background: linear-gradient(135deg, #f9eef2, #fcecf2);
+      position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .featured-visual::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 70% 70% at 50% 50%, rgba(201,168,76,0.18), transparent 70%);
+    }
+    .featured-img {
+      width: 100%; max-width: 420px; height: 100%; object-fit: cover; object-position: center;
+      position: relative; z-index: 1; border-radius: 20px;
+      box-shadow: 0 24px 60px rgba(36,24,29,0.18);
+      animation: float 5s ease-in-out infinite;
+    }
+    .featured-content {
+      padding: 56px 48px; display: flex; flex-direction: column; justify-content: center;
+    }
+    .featured-label {
+      font-size: 0.72rem; letter-spacing: 4px; text-transform: uppercase;
+      color: var(--gold); font-weight: 600; margin-bottom: 20px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .featured-label::before { content: '✦'; font-size: 0.6rem; }
+    .featured-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3.5rem; letter-spacing: 2px; line-height: 1;
+      margin-bottom: 20px;
+    }
+    .featured-desc { color: var(--muted); line-height: 1.7; margin-bottom: 32px; font-size: 0.95rem; }
+    .featured-price-block { margin-bottom: 32px; }
+    .featured-price-new {
+      font-family: 'Bebas Neue', sans-serif; font-size: 3rem;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .featured-price-old { font-size: 0.9rem; color: var(--muted); text-decoration: line-through; margin-left: 12px; }
+    .featured-sizes { display: flex; gap: 10px; margin-bottom: 28px; flex-wrap: wrap; }
+    .fsize-btn {
+      width: 48px; height: 48px; border-radius: 10px;
+      border: 1px solid var(--border); background: none;
+      color: var(--white); font-weight: 600; font-size: 0.85rem;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .fsize-btn:hover, .fsize-btn.sel {
+      border-color: var(--gold); background: var(--gold-dim); color: var(--gold);
+    }
+    .featured-ctas { display: flex; gap: 12px; }
+
+    /* ── BANNER CTA ── */
+    .cta-banner {
+      margin: 0 48px 96px;
+      background: linear-gradient(135deg, #fff5f8 0%, #ffeef4 100%);
+      border: 1px solid #f5dce7;
+      border-radius: 24px; padding: 64px 56px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: relative; overflow: hidden;
+      box-shadow: 0 16px 36px rgba(36,24,29,0.06);
+    }
+    .cta-banner::before {
+      content: 'VEXUS'; font-family: 'Bebas Neue', sans-serif;
+      font-size: 14rem; letter-spacing: 10px; opacity: 0.07;
+      position: absolute; right: -40px; top: 50%; transform: translateY(-50%);
+      color: var(--black); pointer-events: none;
+    }
+    .cta-banner h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2rem, 4vw, 3.2rem); letter-spacing: 2px;
+      color: #4a2f3b; max-width: 480px; line-height: 1.1;
+    }
+    .cta-banner-sub { color: #7b6069; margin-top: 10px; font-size: 1rem; }
+    .cta-banner-right { display: flex; flex-direction: column; gap: 16px; align-items: flex-end; }
+    .whatsapp-btn {
+      display: flex; align-items: center; gap: 12px;
+      background: #25D366; color: white;
+      padding: 16px 32px; border-radius: 100px;
+      font-weight: 700; font-size: 0.95rem; letter-spacing: 1px;
+      text-decoration: none; transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 8px 30px rgba(37,211,102,0.4);
+    }
+    .whatsapp-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(37,211,102,0.6); }
+    .instagram-btn {
+      display: flex; align-items: center; gap: 12px;
+      background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
+      color: white; padding: 16px 32px; border-radius: 100px;
+      font-weight: 700; font-size: 0.95rem; letter-spacing: 1px;
+      text-decoration: none; transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .instagram-btn:hover { transform: translateY(-2px); }
+
+    /* ── NEWSLETTER ── */
+    .newsletter-section {
+      text-align: center; max-width: 560px; margin: 0 auto; padding: 0 48px 96px;
+    }
+    .newsletter-section h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3rem; letter-spacing: 2px; margin-bottom: 12px;
+    }
+    .newsletter-section p { color: var(--muted); margin-bottom: 32px; }
+    .newsletter-form { display: flex; gap: 10px; max-width: 440px; margin: 0 auto; }
+    .newsletter-input {
+      flex: 1; padding: 14px 20px; border-radius: 100px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--white); font-family: 'Outfit', sans-serif;
+      font-size: 0.9rem; outline: none;
+      transition: border-color 0.2s;
+    }
+    .newsletter-input:focus { border-color: var(--gold); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--charcoal); border-top: 1px solid var(--border);
+      padding: 64px 48px 32px;
+    }
+    .footer-grid {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px; margin-bottom: 56px;
+    }
+    .footer-brand .logo {
+      display: flex; flex-direction: column; align-items: flex-start;
+      gap: 4px; margin-bottom: 16px;
+    }
+    .footer-brand .logo .logo-main {
+      font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; letter-spacing: 4px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      line-height: 0.95;
+    }
+    .footer-brand .logo .logo-sub {
+      font-family: 'Space Grotesk', sans-serif; font-size: 0.78rem; letter-spacing: 0.28em;
+      text-transform: uppercase; font-weight: 700; color: var(--muted);
+    }
+    .benefits-strip {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
+      padding: 0 48px 40px; margin-top: -20px;
+    }
+    .benefit-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px 20px;
+      box-shadow: 0 10px 24px rgba(36,24,29,0.05);
+    }
+    .benefit-card strong { display: block; color: var(--white); margin-bottom: 6px; }
+    .benefit-card span { color: var(--muted); font-size: 0.9rem; }
+    .footer-brand p { color: var(--muted); line-height: 1.7; font-size: 0.9rem; max-width: 280px; }
+    .footer-social { display: flex; gap: 12px; margin-top: 24px; }
+    .social-link {
+      width: 42px; height: 42px; border-radius: 10px;
+      border: 1px solid var(--border); display: flex; align-items: center;
+      justify-content: center; font-size: 1.1rem; text-decoration: none;
+      color: var(--muted); transition: all 0.2s;
+    }
+    .social-link:hover { border-color: var(--gold); color: var(--gold); }
+    .footer-col h4 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.8rem; letter-spacing: 3px; text-transform: uppercase;
+      font-weight: 700; margin-bottom: 20px; color: var(--gold);
+    }
+    .footer-col ul { list-style: none; }
+    .footer-col ul li { margin-bottom: 12px; }
+    .footer-col ul a {
+      color: var(--muted); text-decoration: none; font-size: 0.9rem;
+      transition: color 0.2s;
+    }
+    .footer-col ul a:hover { color: var(--white); }
+    .footer-bottom {
+      border-top: 1px solid var(--border); padding-top: 28px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .footer-bottom p { color: var(--muted); font-size: 0.82rem; }
+
+    /* ── CART SIDEBAR ── */
+    .cart-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+    }
+    .cart-overlay.open { opacity: 1; pointer-events: auto; }
+    .cart-sidebar {
+      position: fixed; right: 0; top: 0; bottom: 0; width: 420px;
+      background: var(--charcoal); border-left: 1px solid var(--border);
+      z-index: 201; transform: translateX(100%); transition: transform 0.4s cubic-bezier(.25,.8,.25,1);
+      display: flex; flex-direction: column; padding: 32px;
+    }
+    .cart-sidebar.open { transform: translateX(0); }
+    .cart-sidebar h3 {
+      font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; letter-spacing: 2px;
+      margin-bottom: 28px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .cart-close { background: none; border: none; color: var(--muted); font-size: 1.4rem; cursor: pointer; }
+    .cart-items { flex: 1; overflow-y: auto; }
+    .cart-empty { text-align: center; color: var(--muted); margin-top: 80px; }
+    .cart-empty-icon { font-size: 3rem; margin-bottom: 16px; }
+    .cart-item {
+      display: flex; gap: 16px; padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .cart-item-img {
+      width: 80px; height: 80px; border-radius: 10px;
+      object-fit: cover; background: var(--surface);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; flex-shrink: 0;
+    }
+    .cart-item-info { flex: 1; }
+    .cart-item-name { font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; }
+    .cart-item-size { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
+    .cart-item-price { color: var(--gold); font-weight: 700; }
+    .cart-item-remove {
+      background: none; border: none; color: var(--muted);
+      cursor: pointer; font-size: 0.85rem; align-self: flex-start;
+      margin-top: 4px;
+    }
+    .cart-footer { padding-top: 24px; }
+    .cart-total { display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 1.1rem; font-weight: 700; }
+    .cart-total span:last-child { color: var(--gold); }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 32px; right: 32px;
+      background: var(--charcoal); border: 1px solid var(--gold);
+      padding: 16px 24px; border-radius: 12px;
+      font-size: 0.9rem; font-weight: 500;
+      transform: translateY(100px); opacity: 0;
+      transition: all 0.4s cubic-bezier(.25,.8,.25,1);
+      z-index: 500; display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast-icon { font-size: 1.1rem; }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+      z-index: 300; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+      display: flex; align-items: center; justify-content: center; padding: 24px;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: auto; }
+    .modal {
+      background: var(--charcoal); border: 1px solid var(--border);
+      border-radius: 24px; max-width: 800px; width: 100%;
+      display: grid; grid-template-columns: 1fr 1fr;
+      max-height: 90vh; overflow: hidden;
+      transform: scale(0.9); transition: transform 0.3s;
+    }
+    .modal-overlay.open .modal { transform: scale(1); }
+    .modal-img-panel {
+      background: var(--surface); display: flex; align-items: center;
+      justify-content: center; font-size: 6rem; min-height: 400px;
+    }
+    .modal-info-panel { padding: 40px; overflow-y: auto; }
+    .modal-close {
+      position: absolute; top: 20px; right: 20px;
+      background: rgba(0,0,0,0.8); border: 1px solid var(--border);
+      color: var(--white); width: 40px; height: 40px; border-radius: 50%;
+      font-size: 1.1rem; cursor: pointer; z-index: 10;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-overlay { position: fixed; }
+    .modal-wrapper { position: relative; max-width: 800px; width: 100%; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(-50%) translateY(0); }
+      50% { transform: translateY(-50%) translateY(-20px); }
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+    @keyframes spin3d {
+      from { transform: rotateY(0deg); }
+      to { transform: rotateY(360deg); }
+    }
+    .fade-in {
+      opacity: 0; transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── MOBILE ── */
+    @media (max-width: 900px) {
+      nav {
+        grid-template-columns: 1fr;
+        gap: 12px; padding: 16px 24px;
+      }
+      .nav-logo { grid-column: auto; justify-self: center; }
+      .nav-links { display: none; }
+      .nav-actions { grid-column: auto; justify-self: center; width: 100%; justify-content: space-between; }
+      .hamburger { display: flex; }
+    }
+
+    @media (max-width: 768px) {
+      section { padding: 64px 24px; }
+      .hero { grid-template-columns: 1fr; padding: 140px 24px 80px; }
+      .hero h1 { font-size: 3.5rem; }
+      .hero-visual { max-width: 100%; justify-self: center; }
+      .hero-stats { gap: 12px; }
+      .categories-grid { grid-template-columns: 1fr 1fr; }
+      .cat-card:first-child { grid-column: span 2; grid-row: span 1; }
+      .featured-inner { grid-template-columns: 1fr; }
+      .featured-visual { min-height: 300px; }
+      .featured-content { padding: 32px 24px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .benefits-strip { grid-template-columns: 1fr; padding: 0 24px 32px; }
+      .cta-banner { flex-direction: column; gap: 28px; text-align: center; margin: 0 24px 64px; padding: 40px 28px; }
+      .cta-banner::before { display: none; }
+      .cta-banner-right { align-items: center; }
+      .cart-sidebar { width: 100%; }
+      .featured-section { padding: 0 24px 64px; }
+      .newsletter-section { padding: 0 24px 64px; }
+      footer { padding: 48px 24px 24px; }
+      .modal { grid-template-columns: 1fr; }
+      .modal-img-panel { min-height: 220px; font-size: 4rem; }
+    }
+
+    @media (max-width: 576px) {
+      nav { padding: 14px 16px; }
+      .nav-logo .logo-main { font-size: 1.6rem; }
+      .nav-logo .logo-sub { font-size: 0.62rem; }
+      .nav-cart { padding: 8px 14px; font-size: 0.74rem; min-height: 42px; }
+      .cart-float { left: 16px; right: 16px; bottom: 14px; justify-content: center; }
+      .hero { padding: 108px 16px 64px; }
+      .hero h1 { font-size: 2.6rem; }
+      .hero-desc { font-size: 0.95rem; }
+      .hero-ctas, .featured-ctas { flex-direction: column; align-items: stretch; }
+      .btn-primary, .btn-ghost, .whatsapp-btn, .instagram-btn { width: 100%; justify-content: center; min-height: 46px; }
+      .hero-stats { flex-direction: column; }
+      .stat-item { min-width: 0; }
+      section { padding: 56px 16px; }
+      .categories-grid { grid-template-columns: 1fr; }
+      .cat-card:first-child { grid-column: span 1; }
+      .filter-bar { flex-direction: column; align-items: stretch; gap: 10px; }
+      .filter-btn { width: 100%; min-height: 44px; text-align: center; }
+      .filter-right { margin-left: 0; width: 100%; }
+      .sort-select { width: 100%; min-height: 44px; }
+      .products-grid { grid-template-columns: 1fr; gap: 16px; }
+      .featured-section { padding: 0 16px 64px; }
+      .featured-content { padding: 28px 20px; }
+      .featured-title { font-size: 2.2rem; }
+      .cta-banner { margin: 0 16px 64px; padding: 32px 20px; }
+      .newsletter-section { padding: 0 16px 64px; }
+      .newsletter-form { flex-direction: column; }
+      .newsletter-input { width: 100%; min-height: 44px; }
+      footer { padding: 44px 16px 24px; padding-bottom: 92px; }
+      .footer-grid { grid-template-columns: 1fr; gap: 32px; }
+      .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+      .modal-info-panel { padding: 24px; }
+      .modal-overlay { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-logo">
+    <span class="logo-main">VEXUS</span>
+    <span class="logo-sub">MODAS</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#categorias">Coleções</a></li>
+    <li><a href="#produtos">Produtos</a></li>
+    <li><a href="#destaque">Destaque</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="nav-cart" onclick="toggleCart()">
+      🛍️ Sacola
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+    <div class="hamburger" onclick="toggleMenu()" aria-label="Abrir menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#categorias" onclick="toggleMenu()">Coleções</a>
+    <a href="#produtos" onclick="toggleMenu()">Produtos</a>
+    <a href="#destaque" onclick="toggleMenu()">Destaque</a>
+  </div>
+</nav>
+<button class="cart-float" onclick="toggleCart()">
+  🛍️ Sacola <span class="cart-count" id="cartCountFloat">0</span>
+</button>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Loja com estoque real</div>
+    <h1>
+      <span class="gold">MODA</span><br>
+      PARA<br>
+      <span class="outline">COMPRAR HOJE</span>
+    </h1>
+    <p class="hero-desc">
+      Roupas femininas, acessórios chiques e peças masculinas com estilo, conforto e preço justo. Tudo organizado para você encontrar o que quer rápido.
+    </p>
+    <div class="hero-ctas">
+      <a href="#produtos" class="btn-primary">Comprar agora</a>
+      <a href="https://wa.me/5511984150209" target="_blank" class="btn-ghost">
+        💬 Atendente no WhatsApp
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-num">Frete grátis</div>
+      <div class="stat-label">Acima de R$ 199</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">Atendimento rápido</div>
+      <div class="stat-label">WhatsApp ativo</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">Parcelamento</div>
+      <div class="stat-label">Até 12x</div>
+    </div>
+  </div>
+</section>
+
+<!-- BENEFITS -->
+<div class="benefits-strip">
+  <div class="benefit-card">
+    <strong>Estoque atualizado</strong>
+    <span>Peças selecionadas para você comprar com mais confiança.</span>
+  </div>
+  <div class="benefit-card">
+    <strong>Moda para todos os estilos</strong>
+    <span>Feminino, masculino e acessórios em um só lugar.</span>
+  </div>
+  <div class="benefit-card">
+    <strong>Compra prática</strong>
+    <span>Finalização rápida pelo WhatsApp e entrega segura.</span>
+  </div>
+</div>
+
+<!-- MARQUEE -->
+<div class="marquee-wrapper">
+  <div class="marquee-track" id="marqueeTrack"></div>
+</div>
+
+<!-- CATEGORIAS -->
+<section id="categorias">
+  <div class="section-header fade-in">
+    <div class="section-eyebrow">Explorar</div>
+    <h2 class="section-title">CATEGORIAS DA LOJA</h2>
+    <p class="section-sub">Peças modernas, confortáveis e com cara de compra pronta para vestir, com opções femininas, masculinas e acessórios.</p>
+  </div>
+  <div class="categories-grid fade-in">
+    <div class="cat-card" onclick="filterProducts('feminina'); window.location.hash='produtos'">
+      <img class="cat-visual" src="https://images.unsplash.com/photo-1523986371872-9d3ba2e2f1b8?auto=format&fit=crop&w=1000&q=80" alt="Moda feminina elegante" />
+      <div class="cat-info">
+        <div class="cat-tag">Feminina</div>
+        <div class="cat-name">LINHA FEMININA</div>
+        <div class="cat-count">120+ peças</div>
+      </div>
+    </div>
+    <div class="cat-card" onclick="filterProducts('urban'); window.location.hash='produtos'">
+      <img class="cat-visual" src="https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=1000&q=80" alt="Moda masculina urbana" />
+      <div class="cat-info">
+        <div class="cat-tag">Urban</div>
+        <div class="cat-name">LINHA URBAN</div>
+        <div class="cat-count">95+ peças</div>
+      </div>
+    </div>
+    <div class="cat-card" onclick="filterProducts('luxe'); window.location.hash='produtos'">
+      <img class="cat-visual" src="https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=1000&q=80&sat=-100" alt="Acessórios de luxo" />
+      <div class="cat-info">
+        <div class="cat-tag">Luxe</div>
+        <div class="cat-name">LINHA LUXE</div>
+        <div class="cat-count">60+ peças</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUTOS -->
+<section id="produtos">
+  <div class="section-header fade-in">
+    <div class="section-eyebrow">Catálogo</div>
+    <h2 class="section-title">NOSSOS PRODUTOS</h2>
+  </div>
+  <div class="filter-bar fade-in">
+    <button class="filter-btn active" onclick="filterProducts('todos', this)">Todos</button>
+    <button class="filter-btn" onclick="filterProducts('feminina', this)">Linha Feminina</button>
+    <button class="filter-btn" onclick="filterProducts('urban', this)">Urban</button>
+    <button class="filter-btn" onclick="filterProducts('luxe', this)">Luxe</button>
+    <button class="filter-btn" onclick="filterProducts('sale', this)">🔥 Promoção</button>
+    <div class="filter-right">
+      <select class="sort-select" id="sortSelect" onchange="sortProducts()">
+        <option value="default">Ordenar por</option>
+        <option value="preco-asc">Menor preço</option>
+        <option value="preco-desc">Maior preço</option>
+        <option value="novo">Mais novos</option>
+      </select>
+    </div>
+  </div>
+  <div class="products-grid" id="productsGrid"></div>
+</section>
+
+<!-- PRODUTO DESTAQUE -->
+<div class="featured-section fade-in" id="destaque">
+  <div class="featured-inner">
+    <div class="featured-visual">
+      <img
+        class="featured-img"
+        src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=80"
+        alt="Modelo com bolsa elegante e moda atual"
+      />
+    </div>
+    <div class="featured-content">
+      <div class="featured-label">Mais vendida</div>
+      <div class="featured-title">BOLSA TOTE ROSÉ</div>
+      <p class="featured-desc">
+        A peça ideal para quem quer um visual elegante, prático e perfeito para usar no dia a dia ou em ocasiões especiais.
+      </p>
+      <div class="featured-price-block">
+        <span class="featured-price-new">R$ 129,90</span>
+        <span class="featured-price-old">R$ 179,90</span>
+      </div>
+      <div class="featured-sizes">
+        <button class="fsize-btn sel" onclick="selectSize(this)">P</button>
+        <button class="fsize-btn" onclick="selectSize(this)">M</button>
+        <button class="fsize-btn" onclick="selectSize(this)">G</button>
+        <button class="fsize-btn" onclick="selectSize(this)">GG</button>
+        <button class="fsize-btn" onclick="selectSize(this)">XGG</button>
+      </div>
+      <div class="featured-ctas">
+        <button class="btn-primary" onclick="addToCart({name:'Bolsa Tote Rosé',price:129.90,category:'Acessórios'})">
+          Adicionar à Sacola
+        </button>
+        <a href="https://wa.me/5511984150209?text=Olá! Tenho interesse na Bolsa Tote Rosé Edition da Vexus Modas!" target="_blank" class="btn-ghost">
+          Consultar
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BANNER CTA -->
+<div class="cta-banner fade-in">
+  <div>
+    <h2>OFERTAS DA SEMANA COM ESTILO E PREÇO CERTO</h2>
+    <p class="cta-banner-sub">Frete grátis para todo o Brasil acima de R$ 199 e parcelamento em até 12x.</p>
+  </div>
+  <div class="cta-banner-right">
+    <a href="https://wa.me/5511984150209?text=Olá! Vim pelo site da Vexus Modas e quero fazer um pedido!" target="_blank" class="whatsapp-btn">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.558 4.114 1.531 5.84L.036 23.964l6.284-1.64A11.934 11.934 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.784 9.784 0 01-5.031-1.388l-.36-.214-3.732.976.997-3.642-.236-.374A9.818 9.818 0 012.182 12C2.182 6.57 6.57 2.182 12 2.182c5.43 0 9.818 4.388 9.818 9.818 0 5.43-4.388 9.818-9.818 9.818z"/></svg>
+      WhatsApp: (11) 98415-0209
+    </a>
+    <a href="https://www.instagram.com/vexusmodas/" target="_blank" class="instagram-btn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+      @vexusmodas
+    </a>
+  </div>
+</div>
+
+<!-- NEWSLETTER -->
+<div class="newsletter-section fade-in">
+  <div class="section-eyebrow" style="justify-content:center">Fique por dentro</div>
+  <h2>RECEBA AS NOVIDADES PRIMEIRO</h2>
+  <p>Cadastre seu WhatsApp e seja o primeiro a saber das promoções exclusivas e lançamentos.</p>
+  <div class="newsletter-form">
+    <input type="text" class="newsletter-input" placeholder="Seu WhatsApp com DDD..." id="wppInput"/>
+    <button class="btn-primary" onclick="subscribeWhatsApp()">Entrar</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo">
+        <span class="logo-main">VEXUS</span>
+        <span class="logo-sub">MODAS</span>
+      </div>
+      <p>Moda feminina, masculina e acessórios com visual moderno, organizado e preparado para vender com praticidade e estilo.</p>
+      <div class="footer-social">
+        <a class="social-link" href="https://www.instagram.com/vexusmodas/" target="_blank">📷</a>
+        <a class="social-link" href="https://wa.me/5511984150209" target="_blank">💬</a>
+        <a class="social-link" href="#">🎵</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Coleções</h4>
+      <ul>
+        <li><a href="#">Feminino</a></li>
+        <li><a href="#">Masculino</a></li>
+        <li><a href="#">Acessórios</a></li>
+        <li><a href="#">Promoções</a></li>
+        <li><a href="#">Novidades</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Atendimento</h4>
+      <ul>
+        <li><a href="https://wa.me/5511984150209" target="_blank">WhatsApp</a></li>
+        <li><a href="#">Trocas e devoluções</a></li>
+        <li><a href="#">Rastreio de pedido</a></li>
+        <li><a href="#">Tamanhos</a></li>
+        <li><a href="#">FAQ</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Empresa</h4>
+      <ul>
+        <li><a href="#">Sobre nós</a></li>
+        <li><a href="#">Política de privacidade</a></li>
+        <li><a href="#">Termos de uso</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Vexus Modas. Todos os direitos reservados.</p>
+    <p>São Paulo, SP · (11) 98415-0209</p>
+  </div>
+</footer>
+
+<!-- CART SIDEBAR -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+<div class="cart-sidebar" id="cartSidebar">
+  <h3>
+    SACOLA
+    <button class="cart-close" onclick="toggleCart()">✕</button>
+  </h3>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty">
+      <div class="cart-empty-icon">🛍️</div>
+      <p>Sua sacola está vazia</p>
+    </div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-total">
+      <span>Total</span>
+      <span id="cartTotal">R$ 0,00</span>
+    </div>
+    <a href="#" id="cartWhatsApp" target="_blank" class="btn-primary" style="display:block;text-align:center;text-decoration:none;margin-bottom:12px">
+      💬 Finalizar pelo WhatsApp
+    </a>
+    <button class="btn-ghost" style="width:100%;justify-content:center" onclick="clearCart()">Limpar sacola</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon">✅</span>
+  <span id="toastMsg">Produto adicionado!</span>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal-wrapper" style="position:relative">
+    <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    <div class="modal" id="productModal">
+      <div class="modal-img-panel" id="modalImg"></div>
+      <div class="modal-info-panel">
+        <div class="product-category" id="modalCategory"></div>
+        <div class="featured-title" id="modalName" style="font-size:2rem;margin-bottom:12px"></div>
+        <p style="color:var(--muted);font-size:0.92rem;line-height:1.7;margin-bottom:24px" id="modalDesc"></p>
+        <div style="margin-bottom:20px">
+          <span class="featured-price-new" id="modalPrice" style="font-size:2rem"></span>
+          <span class="featured-price-old" id="modalOldPrice"></span>
+        </div>
+        <p style="font-size:0.8rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:12px">Tamanho</p>
+        <div class="featured-sizes" id="modalSizes"></div>
+        <div style="display:flex;gap:12px;margin-top:8px">
+          <button class="btn-primary" id="modalAddBtn" onclick="addFromModal()" style="flex:1">Adicionar à Sacola</button>
+          <a id="modalWppBtn" class="btn-ghost" target="_blank" style="flex:1;text-align:center">💬 WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="products-db.js"></script>
+<script>
+  // ── PRODUTOS DATA ──
+  let products = [];
+  let cart = JSON.parse(localStorage.getItem('vexusCart') || '[]');
+  let currentFilter = 'todos';
+  let currentModal = null;
+
+  const productData = [
+    { id:1, name:'Blusa Ribbed Premium', category:'feminina', price:89.90, oldPrice:129.90, badge:'sale', image:'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=600&q=80', desc:'Blusa canelada de malha premium, modelagem ajustada. Ideal para looks do dia a dia ou baladas.' },
+    { id:2, name:'Jaqueta Urban Gold', category:'urban', price:349.90, oldPrice:499.90, badge:'hot', image:'https://images.unsplash.com/photo-1521335629791-ce4aec67ddbd?auto=format&fit=crop&w=600&q=80', desc:'Jaqueta icônica da coleção Urban. Tecido premium com detalhes dourados exclusivos.' },
+    { id:3, name:'Vestido Midi Elegance', category:'feminina', price:179.90, badge:'new', image:'https://images.unsplash.com/photo-1495121605193-b116b5b9c5d7?auto=format&fit=crop&w=600&q=80', desc:'Vestido midi elegante para todas as ocasiões. Tecido leve e fluído.' },
+    { id:4, name:'Calça Cargo Street', category:'urban', price:149.90, image:'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=600&q=80', desc:'Calça cargo com design moderno e bolsos funcionais. Conforto total.' },
+    { id:5, name:'Conjunto Loungewear', category:'feminina', price:199.90, badge:'new', image:'https://images.unsplash.com/photo-1520962912018-0bdc343e73df?auto=format&fit=crop&w=600&q=80', desc:'Conjunto confortável para casa ou para sair. Tendência do momento.' },
+    { id:6, name:'Camisa Slim Fit', category:'urban', price:109.90, image:'https://images.unsplash.com/photo-1521120098171-3d2b8c13f4bd?auto=format&fit=crop&w=600&q=80', desc:'Camisa social slim fit, ideal para o trabalho ou eventos.' },
+    { id:7, name:'Bolsa Tote Gold', category:'luxe', price:129.90, oldPrice:179.90, badge:'sale', image:'https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=600&q=80', desc:'Bolsa tote com detalhes dourados. Espaçosa e estilosa.' },
+    { id:8, name:'Cinto Couro Premium', category:'luxe', price:79.90, badge:'new', image:'https://images.unsplash.com/photo-1555529669-2d27b86b2d1e?auto=format&fit=crop&w=600&q=80', desc:'Cinto de couro legítimo com fivela dourada. Acabamento impecável.' },
+  ];
+  const fallbackProducts = productData.map((item, index) => ({ ...item, id: item.id ?? index + 1 }));
+  products = fallbackProducts;
+
+  async function bootProducts() {
+    await VexusProductsDB.initProductsStore();
+    const stored = await VexusProductsDB.loadProducts();
+    products = stored;
+    localStorage.setItem('vexusProducts', JSON.stringify(products));
+    renderProducts();
+    updateCartUI();
+    observeFadeIn();
+  }
+
+  // ── NAVBAR SCROLL ──
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // ── MARQUEE ──
+  const items = ['NOVA COLEÇÃO 2025','FRETE GRÁTIS ACIMA DE R$199','PARCELAMOS EM 12X','ESTILO QUE IMPACTA','QUALIDADE PREMIUM','VEXUS MODAS','TENDÊNCIAS EXCLUSIVAS','ATENDIMENTO VIA WHATSAPP'];
+  const track = document.getElementById('marqueeTrack');
+  [...items,...items].forEach(t => {
+    track.innerHTML += `<span class="marquee-item"><span class="dot"></span>${t}</span>`;
+  });
+
+  // ── RENDER PRODUCTS ──
+  function renderProducts(filter = 'todos') {
+    const grid = document.getElementById('productsGrid');
+    const all = Array.isArray(products) && products.length ? products : JSON.parse(localStorage.getItem('vexusProducts') || 'null') || fallbackProducts;
+    let filtered = filter === 'todos' ? all : all.filter(p => p.category === filter || (filter === 'sale' && p.badge === 'sale'));
+    const sort = document.getElementById('sortSelect').value;
+    if (sort === 'preco-asc') filtered.sort((a,b) => a.price - b.price);
+    if (sort === 'preco-desc') filtered.sort((a,b) => b.price - a.price);
+    if (sort === 'novo') filtered = filtered.filter(p => p.badge === 'new').concat(filtered.filter(p => p.badge !== 'new'));
+    
+    grid.innerHTML = filtered.map(p => `
+      <div class="product-card fade-in" onclick="openModal(${p.id})">
+        <div class="product-img-wrap">
+          <img class="product-img" src="${p.image}" alt="${p.name}" />
+          ${p.badge ? `<div class="product-badge badge-${p.badge}">${p.badge === 'new' ? 'NOVO' : p.badge === 'sale' ? 'OFERTA' : '🔥 HOT'}</div>` : ''}
+          <div class="product-actions">
+            <button class="action-btn" title="Favoritar" onclick="event.stopPropagation();showToast('Favorito adicionado!')">♡</button>
+            <button class="action-btn" title="Compartilhar" onclick="event.stopPropagation();shareProduct(${p.id})">↗</button>
+          </div>
+          <div class="product-quick-add" onclick="event.stopPropagation()">
+            ${['P','M','G','GG'].map(s => `<button class="size-btn" onclick="addToCart({...${JSON.stringify(p)},size:'${s}'},event)">${s}</button>`).join('')}
+          </div>
+        </div>
+        <div class="product-info">
+          <div class="product-category">${p.category.toUpperCase()}</div>
+          <div class="product-name">${p.name}</div>
+          <div class="product-footer">
+            <div>
+              ${p.oldPrice ? `<span class="product-price-old">R$ ${p.oldPrice.toFixed(2).replace('.',',')}</span>` : ''}
+              <span class="product-price">R$ ${p.price.toFixed(2).replace('.',',')}</span>
+            </div>
+            <button class="add-cart-btn" onclick="event.stopPropagation();addToCart(${JSON.stringify(p).replace(/"/g,'&quot;')})">+</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+    observeFadeIn();
+  }
+
+  function filterProducts(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderProducts(filter);
+  }
+
+  function sortProducts() { renderProducts(currentFilter); }
+
+  // ── CART ──
+  function addToCart(product, e) {
+    if (e) e.stopPropagation();
+    const item = { ...product, size: product.size || 'M', qty: 1 };
+    const exists = cart.find(c => c.id === item.id && c.size === item.size);
+    if (exists) exists.qty++;
+    else cart.push(item);
+    localStorage.setItem('vexusCart', JSON.stringify(cart));
+    updateCartUI();
+    showToast(`✅ ${item.name} adicionado!`);
+  }
+
+  function removeFromCart(id, size) {
+    cart = cart.filter(c => !(c.id === id && c.size === size));
+    localStorage.setItem('vexusCart', JSON.stringify(cart));
+    updateCartUI();
+    renderCartItems();
+  }
+
+  function clearCart() {
+    cart = [];
+    localStorage.setItem('vexusCart', JSON.stringify(cart));
+    updateCartUI();
+    renderCartItems();
+  }
+
+  function updateCartUI() {
+    const total = cart.reduce((s,i) => s + i.price * i.qty, 0);
+    const count = cart.reduce((s,i) => s + i.qty, 0);
+    const cartCountTop = document.getElementById('cartCount');
+    const cartCountFloat = document.getElementById('cartCountFloat');
+    if (cartCountTop) cartCountTop.textContent = count;
+    if (cartCountFloat) cartCountFloat.textContent = count;
+    document.getElementById('cartTotal').textContent = 'R$ ' + total.toFixed(2).replace('.',',');
+    const msg = cart.map(i => `${i.emoji || '👗'} ${i.name} (Tam: ${i.size || 'M'}) x${i.qty} = R$${(i.price*i.qty).toFixed(2)}`).join('%0A');
+    document.getElementById('cartWhatsApp').href = `https://wa.me/5511984150209?text=Olá! Quero finalizar meu pedido:%0A%0A${msg}%0A%0ATotal: R$${total.toFixed(2)}`;
+    document.getElementById('cartFooter').style.display = cart.length ? 'block' : 'none';
+  }
+
+  function renderCartItems() {
+    const el = document.getElementById('cartItems');
+    if (!cart.length) {
+      el.innerHTML = '<div class="cart-empty"><div class="cart-empty-icon">🛍️</div><p>Sua sacola está vazia</p></div>';
+      return;
+    }
+    el.innerHTML = cart.map(i => `
+      <div class="cart-item">
+        <div class="cart-item-img"><img src="${i.image || 'https://images.unsplash.com/photo-1503341455253-b2e723bb3dbb?auto=format&fit=crop&w=200&q=80'}" alt="${i.name}" class="cart-item-thumb" /></div>
+        <div class="cart-item-info">
+          <div class="cart-item-name">${i.name}</div>
+          <div class="cart-item-size">Tamanho: ${i.size || 'M'} · Qtd: ${i.qty}</div>
+          <div class="cart-item-price">R$ ${(i.price * i.qty).toFixed(2).replace('.',',')}</div>
+        </div>
+        <button class="cart-item-remove" onclick="removeFromCart(${i.id},'${i.size}')">✕</button>
+      </div>`).join('');
+  }
+
+  function toggleCart() {
+    document.getElementById('cartOverlay').classList.toggle('open');
+    document.getElementById('cartSidebar').classList.toggle('open');
+    renderCartItems();
+  }
+
+  // ── MODAL ──
+  function openModal(id) {
+    const all = Array.isArray(products) && products.length ? products : JSON.parse(localStorage.getItem('vexusProducts') || 'null') || fallbackProducts;
+    const p = all.find(x => x.id === id);
+    if (!p) return;
+    currentModal = p;
+    document.getElementById('modalImg').innerHTML = `<img src="${p.image}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover;border-radius:16px;">`;
+    document.getElementById('modalCategory').textContent = p.category.toUpperCase();
+    document.getElementById('modalName').textContent = p.name;
+    document.getElementById('modalDesc').textContent = p.desc || 'Peça exclusiva da coleção Vexus Modas.';
+    document.getElementById('modalPrice').textContent = 'R$ ' + p.price.toFixed(2).replace('.',',');
+    document.getElementById('modalOldPrice').textContent = p.oldPrice ? 'R$ ' + p.oldPrice.toFixed(2).replace('.',',') : '';
+    document.getElementById('modalSizes').innerHTML = ['P','M','G','GG','XGG'].map((s,i) =>
+      `<button class="fsize-btn${i===1?' sel':''}" onclick="selectSize(this)">${s}</button>`).join('');
+    document.getElementById('modalWppBtn').href = `https://wa.me/5511984150209?text=Olá! Tenho interesse no produto: ${p.name} - R$${p.price.toFixed(2)}`;
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  function addFromModal() {
+    if (!currentModal) return;
+    const sel = document.querySelector('#modalSizes .fsize-btn.sel');
+    addToCart({ ...currentModal, size: sel ? sel.textContent : 'M' });
+    closeModalDirect();
+  }
+
+  function closeModal(e) {
+    if (e.target === document.getElementById('modalOverlay')) closeModalDirect();
+  }
+  function closeModalDirect() {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+
+  function selectSize(btn) {
+    btn.closest('.featured-sizes, #modalSizes').querySelectorAll('.fsize-btn,.fsize-btn').forEach(b => b.classList.remove('sel'));
+    btn.classList.add('sel');
+  }
+
+  // ── TOAST ──
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  // ── SHARE ──
+  function shareProduct(id) {
+    const all = Array.isArray(products) && products.length ? products : JSON.parse(localStorage.getItem('vexusProducts') || 'null') || fallbackProducts;
+    const p = all.find(x => x.id === id);
+    if (navigator.share && p) navigator.share({ title: p.name, text: `Confira ${p.name} na Vexus Modas! R$${p.price.toFixed(2)}`, url: location.href });
+    else showToast('🔗 Link copiado!');
+  }
+
+  // ── SUBSCRIBE ──
+  function subscribeWhatsApp() {
+    const v = document.getElementById('wppInput').value.trim();
+    if (!v) { showToast('⚠️ Informe seu WhatsApp!'); return; }
+    window.open(`https://wa.me/5511984150209?text=Olá! Quero receber as novidades da Vexus Modas! Meu número: ${v}`, '_blank');
+    showToast('✅ Obrigado! Em breve entraremos em contato.');
+    document.getElementById('wppInput').value = '';
+  }
+
+  // ── INTERSECTION OBSERVER ──
+  function observeFadeIn() {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+  }
+
+  function toggleMenu() {
+    const menu = document.getElementById('mobileMenu');
+    const hamburger = document.querySelector('.hamburger');
+    if (!menu || !hamburger) return;
+    const isOpen = menu.classList.toggle('open');
+    hamburger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  }
+
+  // ── INIT ──
+  bootProducts();
+
+  // Listen for product updates from admin
+  window.addEventListener('storage', e => {
+    if (e.key === 'vexusProducts' || e.key === 'vexusProductsUpdated') {
+      const stored = JSON.parse(localStorage.getItem('vexusProducts') || 'null');
+      if (Array.isArray(stored)) {
+        products = stored;
+        renderProducts(currentFilter);
+      }
+    }
+  });
+</script>
+</body>
+</html>
